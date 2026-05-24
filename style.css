@@ -1,0 +1,325 @@
+:root {
+  --bg: #000;
+  --neon-o: #0ff;
+  --neon-x: #ff2b2b;
+  --panel: rgba(255, 255, 255, 0.03);
+  --glass: rgba(255, 255, 255, 0.02);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: Inter, system-ui, Segoe UI, Arial;
+  background: var(--bg);
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* HASH style background using thin criss-cross lines */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.02) 0 1px,
+      transparent 1px 28px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.02) 0 1px,
+      transparent 1px 28px
+    ),
+    radial-gradient(
+      circle at 10% 10%,
+      rgba(255, 255, 255, 0.02),
+      transparent 1px
+    );
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+/* center layout */
+.wrap {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  padding: 36px;
+  box-sizing: border-box;
+}
+
+/* container glass */
+.card {
+  width: 420px;
+  padding: 22px;
+  border-radius: 18px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.02),
+    rgba(255, 255, 255, 0.01)
+  );
+  box-shadow: 0 6px 40px rgba(0, 0, 0, 0.6), 0 0 60px rgba(0, 255, 255, 0.02);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+h1 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.03);
+}
+
+/* board area */
+.board-wrap {
+  position: relative;
+  width: 360px;
+  height: 360px;
+  display: grid;
+  place-items: center;
+}
+
+/* neon grid lines (clear bright hash # structure) */
+.grid {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* blur reduced + brightness improved */
+.grid::before,
+.grid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  filter: blur(2px);
+  mix-blend-mode: screen;
+}
+
+/* MAIN visible lines */
+.grid::before {
+  background:
+        /* vertical lines */ linear-gradient(
+      90deg,
+      transparent 0 33%,
+      rgba(0, 255, 255, 1) 33% 35%,
+      transparent 35% 66%,
+      rgba(0, 255, 255, 1) 66% 68%,
+      transparent 68% 100%
+    ),
+    /* horizontal lines */
+      linear-gradient(
+        180deg,
+        transparent 0 33%,
+       rgba(0, 255, 255, 1) 33% 35%,
+        transparent 35% 66%,
+        rgba(0, 255, 255, 1) 66% 68%,
+        transparent 68% 100%
+      );
+  background-size: 100% 100%;
+  opacity: 1;
+  filter: brightness(1.03);
+}
+
+/* glowing highlights */
+.grid::after {
+  background:
+        /* vertical highlight glow */ linear-gradient(
+      90deg,
+      transparent 0 33%,
+      rgba(0, 255, 255, 0.55) 33% 35%,
+      transparent 35% 66%,
+      rgba(0, 255, 255, 0.55) 66% 68%,
+      transparent 68% 100%
+    ),
+    /* horizontal highlight glow */
+      linear-gradient(
+        180deg,
+        transparent 0 33%,
+        rgba(0, 255, 255, 0.55) 33% 35%,
+        transparent 35% 66%,
+        rgba(0, 255, 255, 0.55) 66% 68%,
+        transparent 68% 100%
+      );
+  background-size: 100% 100%;
+  opacity: 0.85;
+}
+
+/* cells - perfectly aligned to neon grid */
+.cells {
+  position: absolute;
+  inset: 0; /* NO manual 32px inset (problem solved) */
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 0; /* Must be zero to align with grid lines */
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0; /* No padding */
+}
+
+/* each cell fits exactly inside each 1/3 grid block */
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  font-size: 78px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  transition: transform 0.12s ease, box-shadow 0.12s;
+  position: relative;
+  color: transparent;
+
+  /* center neon alignment */
+  width: 100%;
+  height: 100%;
+}
+
+.cell:hover {
+  transform: scale(1.06);
+}
+
+/* X style */
+.cell.x {
+  color: var(--neon-x);
+  text-shadow: 0 0 10px rgba(255, 43, 43, 1), 0 0 30px rgba(255, 43, 43, 0.7),
+    0 0 45px rgba(255, 43, 43, 0.35);
+}
+
+/* O style */
+.cell.o {
+  color: var(--neon-o);
+  text-shadow: 0 0 10px rgba(0, 255, 255, 1), 0 0 28px rgba(0, 255, 255, 0.7),
+    0 0 45px rgba(0, 255, 255, 0.35);
+}
+
+/* canvas for win line */
+#win-line {
+  position: absolute;
+  inset: 32px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* info and indicators bottom */
+.info {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  backdrop-filter: blur(4px);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.02),
+    rgba(255, 255, 255, 0.01)
+  );
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.mini {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 16px;
+}
+.mini.x {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 43, 43, 0.12),
+    rgba(255, 43, 43, 0.04)
+  );
+  color: var(--neon-x);
+  box-shadow: 0 0 12px rgba(255, 43, 43, 0.25);
+}
+.mini.o {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 255, 255, 0.06),
+    rgba(0, 255, 255, 0.02)
+  );
+  color: var(--neon-o);
+  box-shadow: 0 0 12px rgba(0, 255, 255, 0.25);
+}
+
+.controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.btn {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: #fff;
+  height: 40px;
+  font-size: 12px;
+  position: relative;
+  left: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+}
+
+.btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.status {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.9);
+  text-align: center;
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* responsive */
+@media (max-width: 480px) {
+  .card {
+    width: 92%;
+    padding: 14px;
+  }
+  .board-wrap {
+    width: 320px;
+    height: 320px;
+  }
+  .cells {
+    inset: 26px;
+    gap: 12px;
+  }
+  #win-line {
+    inset: 26px;
+  }
+}
